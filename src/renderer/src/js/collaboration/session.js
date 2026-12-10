@@ -241,6 +241,7 @@ export function createCollaborationSession({
         if (disposed || permissionDenied) return
         onStatus?.('connecting')
         if (isLocal && localSeeded) endpoint.searchParams.set('seeded', '1')
+        if (!isLocal && everSynced) endpoint.searchParams.set('stateVector', encode(Y.encodeStateVector(doc)))
         const currentSocket = new WebSocket(endpoint)
         socket = currentSocket
         currentSocket.addEventListener('message', handleMessage)
