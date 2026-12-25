@@ -311,7 +311,7 @@ export default {
                 if (it.title.toLowerCase() === title.toLowerCase()) {
                     Object.assign(_metadata, it)
                     try {
-                        _metadata.bibtex = await this.metaAPI.getBibtex(it, this.$axios)
+                        _metadata.bibtex = await this.metaAPI.getBibtex(it, this.$axios, this.$api.AcademicController)
                     } catch (error) {
                         console.error('BibTeX lookup failed', error)
                     }
@@ -322,7 +322,7 @@ export default {
         },
         async getMetaInfo(title) {
             try {
-                return await this.metaAPI.search(title, this.$axios)
+                return await this.metaAPI.search(title, this.$axios, this.$api.AcademicController)
             } catch (error) {
                 console.error('Paper search failed', error)
                 return []

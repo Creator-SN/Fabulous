@@ -674,7 +674,7 @@ export default {
             this.lock.metaInfo = false
 
             try {
-                this.metaInfoList = await this.metaAPI.search(this.metadata.title, this.$axios)
+                this.metaInfoList = await this.metaAPI.search(this.metadata.title, this.$axios, this.$api.AcademicController)
             } catch (error) {
                 console.error('Paper search failed', error)
                 this.metaInfoList = []
@@ -686,7 +686,7 @@ export default {
             this._selectedPaper = item
             Object.assign(this.metadata, item)
             try {
-                const bibtex = await this.metaAPI.getBibtex(item, this.$axios)
+                const bibtex = await this.metaAPI.getBibtex(item, this.$axios, this.$api.AcademicController)
                 if (this._selectedPaper === item && bibtex) this.metadata.bibtex = bibtex
             } catch (error) {
                 console.error('BibTeX lookup failed', error)

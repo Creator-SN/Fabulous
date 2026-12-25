@@ -141,18 +141,15 @@ export async function searchDirect(title, axios, optional = []) {
     }
 }
 
-export async function searchPapers(title, axios, { baseURL, optional = [], openalexBackend = false } = {}) {
+export async function searchPapers(title, axios, { backend, optional = [], openalexBackend = false } = {}) {
     const { groups, failed } = await searchDirect(title, axios, optional)
     const fallback = [...failed]
     if (openalexBackend) fallback.push('openalex')
     if (fallback.length) {
         try {
-            const response = await axios.get('/paper-search', {
-                baseURL, timeout: 30000,
-                params: { query: title, sources: fallback.join(',') }
-            })
-            if (response.data.status !== 'success' || !Array.isArray(response.data.data)) throw new Error('Paper search failed')
-            groups.push(response.data.data)
+            const response = await callPaperBackend(backend, 'searchPapers', title, fallback.join(','))
+            if (response.status !== 'success' || !Array.isArray(response.data)) throw new Error('Paper search failed')
+            groups.push(response.data)
         } catch (error) {
             if (!groups.length) throw error
             console.warn('Some paper sources are unavailable', error)

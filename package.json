@@ -71,7 +71,7 @@
         "start": "electron-vite preview",
         "dev": "electron-vite dev",
         "build": "electron-vite build",
-        "api": "api-cli get https://fb.creatorsn.com/api/v3/api-docs -d ./src/renderer/src/api/remote",
+        "api": "api-cli get https://fb.creatorsn.com/api/openapi.json -d ./src/renderer/src/api/remote",
         "api:local": "api-cli get http://100.64.0.10:8000/openapi.json -d ./src/renderer/src/api/remote",
         "postinstall": "electron-builder install-app-deps",
         "build:unpack": "npm run build && electron-builder --dir",

@@ -2660,6 +2660,169 @@ export class AcademicController {
       })
     })
   }
+ 
+  /**
+  * @summary Search
+  * @param {String} [query] 
+  * @param {undefined} [sources] 
+  * @param {CancelTokenSource} [cancelSource] Axios Cancel Source 对象，可以取消该请求
+  * @param {Function} [uploadProgress] 上传回调函数
+  * @param {Function} [downloadProgress] 下载回调函数
+  */
+  static async searchPapers(query,sources,cancelSource,uploadProgress,downloadProgress,baseURL){
+    return await new Promise((resolve,reject)=>{
+      let responseType = "json";
+      let options = {
+        method:'get',
+        url:'/paper-search',
+        data:{},
+        params:{query,sources},
+        headers:{
+          "Content-Type":""
+        },
+        onUploadProgress:uploadProgress,
+        onDownloadProgress:downloadProgress
+      }
+      if (baseURL!==undefined){
+        options.baseURL = baseURL
+      }
+      // support wechat mini program
+      if (cancelSource!=undefined){
+        options.cancelToken = cancelSource.token
+      }
+      if (responseType != "json"){
+        options.responseType = responseType;
+      }
+      axios(options)
+      .then(res=>{
+        if (res.config.responseType=="blob"){
+          resolve(new Blob([res.data],{
+            type: res.headers["content-type"].split(";")[0]
+          }))
+        }else{
+          resolve(res.data);
+          return res.data
+        }
+      }).catch(err=>{
+        if (err.response){
+          if (err.response.data)
+            reject(err.response.data)
+          else
+            reject(err.response);
+        }else{
+          reject(err)
+        }
+      })
+    })
+  }
+ 
+  /**
+  * @summary Bibtex
+  * @param {object} [object] 
+  * @param {CancelTokenSource} [cancelSource] Axios Cancel Source 对象，可以取消该请求
+  * @param {Function} [uploadProgress] 上传回调函数
+  * @param {Function} [downloadProgress] 下载回调函数
+  */
+  static async getPaperBibtex(object,cancelSource,uploadProgress,downloadProgress,baseURL){
+    return await new Promise((resolve,reject)=>{
+      let responseType = "json";
+      let options = {
+        method:'post',
+        url:'/paper-search/bibtex',
+        data:object,
+        params:{},
+        headers:{
+          "Content-Type":"application/json"
+        },
+        onUploadProgress:uploadProgress,
+        onDownloadProgress:downloadProgress
+      }
+      if (baseURL!==undefined){
+        options.baseURL = baseURL
+      }
+      // support wechat mini program
+      if (cancelSource!=undefined){
+        options.cancelToken = cancelSource.token
+      }
+      if (responseType != "json"){
+        options.responseType = responseType;
+      }
+      axios(options)
+      .then(res=>{
+        if (res.config.responseType=="blob"){
+          resolve(new Blob([res.data],{
+            type: res.headers["content-type"].split(";")[0]
+          }))
+        }else{
+          resolve(res.data);
+          return res.data
+        }
+      }).catch(err=>{
+        if (err.response){
+          if (err.response.data)
+            reject(err.response.data)
+          else
+            reject(err.response);
+        }else{
+          reject(err)
+        }
+      })
+    })
+  }
+ 
+  /**
+  * @summary Csl
+  * @param {String} [doi] 
+  * @param {CancelTokenSource} [cancelSource] Axios Cancel Source 对象，可以取消该请求
+  * @param {Function} [uploadProgress] 上传回调函数
+  * @param {Function} [downloadProgress] 下载回调函数
+  */
+  static async getPaperCsl(doi,cancelSource,uploadProgress,downloadProgress,baseURL){
+    return await new Promise((resolve,reject)=>{
+      let responseType = "json";
+      let options = {
+        method:'get',
+        url:'/paper-search/csl',
+        data:{},
+        params:{doi},
+        headers:{
+          "Content-Type":""
+        },
+        onUploadProgress:uploadProgress,
+        onDownloadProgress:downloadProgress
+      }
+      if (baseURL!==undefined){
+        options.baseURL = baseURL
+      }
+      // support wechat mini program
+      if (cancelSource!=undefined){
+        options.cancelToken = cancelSource.token
+      }
+      if (responseType != "json"){
+        options.responseType = responseType;
+      }
+      axios(options)
+      .then(res=>{
+        if (res.config.responseType=="blob"){
+          resolve(new Blob([res.data],{
+            type: res.headers["content-type"].split(";")[0]
+          }))
+        }else{
+          resolve(res.data);
+          return res.data
+        }
+      }).catch(err=>{
+        if (err.response){
+          if (err.response.data)
+            reject(err.response.data)
+          else
+            reject(err.response);
+        }else{
+          reject(err)
+        }
+      })
+    })
+  }
 }
 
 // class AcademicController static method properties bind
@@ -3015,6 +3178,30 @@ AcademicController.getTranslation.fullPath=`${axios.defaults.baseURL}/translatio
 * @description getTranslation url链接，不包含baseURL
 */
 AcademicController.getTranslation.path=`/translation`
+/**
+* @description searchPapers url链接，包含baseURL
+*/
+AcademicController.searchPapers.fullPath=`${axios.defaults.baseURL}/paper-search`
+/**
+* @description searchPapers url链接，不包含baseURL
+*/
+AcademicController.searchPapers.path=`/paper-search`
+/**
+* @description getPaperBibtex url链接，包含baseURL
+*/
+AcademicController.getPaperBibtex.fullPath=`${axios.defaults.baseURL}/paper-search/bibtex`
+/**
+* @description getPaperBibtex url链接，不包含baseURL
+*/
+AcademicController.getPaperBibtex.path=`/paper-search/bibtex`
+/**
+* @description getPaperCsl url链接，包含baseURL
+*/
+AcademicController.getPaperCsl.fullPath=`${axios.defaults.baseURL}/paper-search/csl`
+/**
+* @description getPaperCsl url链接，不包含baseURL
+*/
+AcademicController.getPaperCsl.path=`/paper-search/csl`
 
 export class ConfigController {
  
@@ -4720,10 +4907,10 @@ ConfigController.acceptSourcePermissionGroupInvite.fullPath=`${axios.defaults.ba
 ConfigController.acceptSourcePermissionGroupInvite.path=`/configs/permission-groups/invite/accept`
 
 export class ContentAgentController {
-
+ 
   /**
   * @summary 创建内容润色任务
-  * @param {UserModel.ContentPolishRequest} [contentpolishrequest]
+  * @param {UserModel.ContentPolishRequest} [contentpolishrequest] 
   * @param {CancelTokenSource} [cancelSource] Axios Cancel Source 对象，可以取消该请求
   * @param {Function} [uploadProgress] 上传回调函数
   * @param {Function} [downloadProgress] 下载回调函数
@@ -4774,11 +4961,11 @@ export class ContentAgentController {
       })
     })
   }
-
+ 
   /**
   * @summary 订阅润色步骤和结果
-  * @param {String} [pathtask_id]
-  * @param {String} [ticket]
+  * @param {String} [pathtask_id] 
+  * @param {String} [ticket] 
   * @param {CancelTokenSource} [cancelSource] Axios Cancel Source 对象，可以取消该请求
   * @param {Function} [uploadProgress] 上传回调函数
   * @param {Function} [downloadProgress] 下载回调函数
@@ -4829,10 +5016,10 @@ export class ContentAgentController {
       })
     })
   }
-
+ 
   /**
   * @summary 中止内容润色任务
-  * @param {String} [pathtask_id]
+  * @param {String} [pathtask_id] 
   * @param {CancelTokenSource} [cancelSource] Axios Cancel Source 对象，可以取消该请求
   * @param {Function} [uploadProgress] 上传回调函数
   * @param {Function} [downloadProgress] 下载回调函数

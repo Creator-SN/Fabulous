@@ -183,17 +183,17 @@ export class ConfigTheme {
         
     }
     
-
+    
 }
 export class ContentPolishRequest {
-
+  
     /**
      *
-     * @param {String} prompt
-     * @param {String} selection_html
-     * @param {String} document_html
-     * @param {String} document_markdown
-     */
+     * @param {String} prompt 
+     * @param {String} selection_html 
+     * @param {String} document_html 
+     * @param {String} document_markdown 
+     */ 
     constructor(prompt = undefined,selection = undefined,selection_html = undefined,document_html = undefined,document_markdown = undefined){
         this.prompt = prompt
         this.selection = selection
@@ -201,24 +201,24 @@ export class ContentPolishRequest {
         this.document_html = document_html
         this.document_markdown = document_markdown
     }
-
+       
     /**
-     *
+     * 
      * @type {String}
      */
-    prompt=undefined
+    prompt=undefined   
     /**
-     *
+     * 
      * @type {String}
      */
-    selection_html=undefined
+    selection_html=undefined   
     /**
-     *
+     * 
      * @type {String}
      */
-    document_html=undefined
+    document_html=undefined   
     /**
-     *
+     * 
      * @type {String}
      */
     document_markdown=undefined
@@ -666,15 +666,15 @@ export class RoleRequest {
     
 }
 export class SelectionSnapshot {
-
+  
     /**
      *
-     * @param {undefined} selection
-     * @param {Array} content
-     * @param {Number} openStart
-     * @param {Number} openEnd
-     * @param {Array} nodes
-     */
+     * @param {undefined} selection 
+     * @param {Array} content 
+     * @param {Number} openStart 
+     * @param {Number} openEnd 
+     * @param {Array} nodes 
+     */ 
     constructor(selection = undefined,content = undefined,openStart = undefined,openEnd = undefined,nodes = undefined){
         this.selection = selection
         this.content = content
@@ -682,33 +682,33 @@ export class SelectionSnapshot {
         this.openEnd = openEnd
         this.nodes = nodes
     }
-
+       
     /**
-     *
+     * 
      * @type {undefined}
      */
-    selection=undefined
+    selection=undefined   
     /**
-     *
+     * 
      * @type {Array}
      */
-    content=undefined
+    content=undefined   
     /**
-     *
+     * 
      * @type {Number}
      */
-    openStart=undefined
+    openStart=undefined   
     /**
-     *
+     * 
      * @type {Number}
      */
-    openEnd=undefined
+    openEnd=undefined   
     /**
-     *
+     * 
      * @type {Array}
      */
     nodes=undefined
-
+    
 }
 export class ShareTargetRequest {
   

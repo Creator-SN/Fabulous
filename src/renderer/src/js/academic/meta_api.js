@@ -1,25 +1,26 @@
 
 import { Cite } from '@citation-js/core'
 import '@citation-js/plugin-bibtex'
-import { directBibtex, directCsl, searchPapers } from './paper_search'
+import { directBibtex, directCsl, searchPapers } from './paper_search.js'
+import { callPaperBackend } from './paper_backend.js'
 
 export class META_API {
 
-    static async search(title, axios) {
+    static async search(title, axios, backend) {
         const optional = []
         if (import.meta.env.VITE_PAPER_SEMANTIC_SCHOLAR_ENABLED === 'true') optional.push('semantic_scholar')
         if (import.meta.env.VITE_PAPER_OPENREVIEW_ENABLED === 'true') optional.push('openreview')
-        const result = await searchPapers(title, axios, { baseURL: import.meta.env.VITE_API_BASE_URL, optional,
+        const result = await searchPapers(title, axios, { backend, optional,
             openalexBackend: import.meta.env.VITE_PAPER_OPENALEX_BACKEND_ENABLED === 'true' })
         return result.sort((a, b) => Number(META_API.titleSimilar(b.title, title)) - Number(META_API.titleSimilar(a.title, title)))
     }
 
-    static async getBibtex(item, axios) {
+    static async getBibtex(item, axios, backend) {
         const direct = await directBibtex(item, axios)
         if (direct) return direct
         try {
-            const response = await axios.post('/paper-search/bibtex', { DOI: item.DOI, dblpKey: item.dblpKey, aclUrl: item.aclUrl }, { baseURL: import.meta.env.VITE_API_BASE_URL, timeout: 30000 })
-            if (response.data.status === 'success' && response.data.data) return response.data.data
+            const response = await callPaperBackend(backend, 'getPaperBibtex', { DOI: item.DOI, dblpKey: item.dblpKey, aclUrl: item.aclUrl })
+            if (response.status === 'success' && response.data) return response.data
         } catch (error) {
             console.warn('Remote BibTeX lookup failed', error)
         }
@@ -32,8 +33,8 @@ export class META_API {
             }
             if (!csl) {
                 try {
-                    const cslResponse = await axios.get('/paper-search/csl', { baseURL: import.meta.env.VITE_API_BASE_URL, timeout: 30000, params: { doi: item.DOI } })
-                    if (cslResponse.data.status === 'success') csl = cslResponse.data.data
+                    const cslResponse = await callPaperBackend(backend, 'getPaperCsl', item.DOI)
+                    if (cslResponse.status === 'success') csl = cslResponse.data
                 } catch (error) {
                     console.warn('DOI CSL lookup failed', error)
                 }
