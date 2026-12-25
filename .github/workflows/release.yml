@@ -73,7 +73,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
   macos:
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       SKIP_MAC_NOTARIZE: 'true'
       USE_HARD_LINKS: false
