@@ -1,7 +1,7 @@
 // import fs from 'fs-extra'
 import path from 'path'
 
-import { config, data_path_item, data_structure, group as Group, partition as Partition, item as Item, metadata as Metadata, page as Page } from "@/js/data_sample";
+import { config, data_path_item, data_structure, group as Group, partition as Partition, item as Item, metadata as Metadata, page as Page } from "@/js/data/data_sample";
 
 const ipc = {};
 const configDB = {};

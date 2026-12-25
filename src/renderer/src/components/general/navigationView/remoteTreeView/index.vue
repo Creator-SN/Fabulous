@@ -257,7 +257,7 @@ import deleteConfirmPanel from './deleteConfirmPanel.vue'
 import searchBox from './searchBox.vue'
 import recentList from './recentList.vue'
 
-import { fabulous_notebook } from '@/js/data_sample.js'
+import { fabulous_notebook } from '@/js/data/data_sample.js'
 
 import notebook from '@/assets/nav/notebook.svg'
 import folderImg from '@/assets/nav/folder.svg'

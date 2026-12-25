@@ -210,7 +210,7 @@ import { useAppConfig } from '@/stores/appConfig'
 import { useDataStore } from '@/stores/data'
 import { useTheme } from '@/stores/theme'
 import { useLocalNotebookConfig } from '@/stores/local_notebook'
-import { fabulous_notebook } from '@/js/data_sample'
+import { fabulous_notebook } from '@/js/data/data_sample'
 
 import rightMenu from '@/components/general/rightMenu.vue'
 import searchBox from './searchBox.vue'

@@ -49,7 +49,7 @@
 <script>
 import floatWindowBase from '../window/floatWindowBase.vue'
 import templateGrid from '@/components/templates/templateGrid.vue'
-import { page } from '@/js/data_sample.js'
+import { page } from '@/js/data/data_sample.js'
 import { useAppConfig } from '@/stores/appConfig'
 import { useDataStore } from '@/stores/data'
 import { useTheme } from '@/stores/theme'

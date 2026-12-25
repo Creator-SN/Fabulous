@@ -33,7 +33,7 @@
 import { mapState } from 'pinia'
 import { useAppConfig } from '@/stores/appConfig'
 import { useDataStore } from '@/stores/data'
-import { closeWindow, getWindowState, maximizeWindow, minimizeWindow } from '@/js/windowControls'
+import { closeWindow, getWindowState, maximizeWindow, minimizeWindow } from '@/js/runtime/windowControls'
 
 export default {
     props: {

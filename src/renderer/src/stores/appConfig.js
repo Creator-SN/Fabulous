@@ -4,7 +4,7 @@ import { defineStore } from 'pinia'
 import { useDataStore } from './data'
 import { useTheme } from './theme'
 import { getProxy } from '@/stores/proxyHolder'
-import { resolveClientMode } from '@/js/clientMode'
+import { resolveClientMode } from '@/js/runtime/clientMode'
 
 const createEditorPrototype = () => ({
     type: null,

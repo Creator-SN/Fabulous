@@ -8,7 +8,7 @@ from urllib import parse
 import requests
 
 GOOGLE_TRANSLATE_URL = "http://translate.google.com/m?q=%s&tl=%s&sl=%s"
-DATA_PATH = "./src/js/i18n.js"
+DATA_PATH = "./src/renderer/src/js/i18n/i18n.js"
 
 
 def load_i18n_map(raw_text):

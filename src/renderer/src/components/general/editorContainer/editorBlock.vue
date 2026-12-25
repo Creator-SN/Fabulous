@@ -366,7 +366,7 @@ import markdown from '@/assets/home/md.svg'
 import openMarkdownImg from '@/assets/home/open_md.svg'
 import quoteImg from '@/assets/editor/quote.svg'
 
-import { fabulous_notebook } from '@/js/data_sample.js'
+import { fabulous_notebook } from '@/js/data/data_sample.js'
 
 export default {
     emits: ['read-permission-change', 'container-scroll', 'editor-mounted'],

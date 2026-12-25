@@ -123,7 +123,7 @@ import { useAppConfig } from '@/stores/appConfig'
 import { useDataStore } from '@/stores/data'
 import { useTheme } from '@/stores/theme'
 
-import { metadata as Metadata } from '@/js/data_sample.js'
+import { metadata as Metadata } from '@/js/data/data_sample.js'
 
 export default {
     data() {

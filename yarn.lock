@@ -188,12 +188,40 @@
   resolved "https://registry.yarnpkg.com/@bufbuild/protobuf/-/protobuf-2.16.0.tgz#130eff69a232f29fb4e2b3f8ebbb0b3e0adf5a36"
   integrity sha512-FWa0sPlqYGJgpTs6OxBRcL/AW4JT0OIO+W1ajerluoTVh8CV0B7XM1qsNCRgnkSCkRCgOICKHRQlY17jrsm0+Q==
 
-"@creatorsn/powereditor3@^0.5.9":
-  version "0.5.9"
-  resolved "https://registry.yarnpkg.com/@creatorsn/powereditor3/-/powereditor3-0.5.9.tgz#338d20bdd67c34657c0048824eb009896f881533"
-  integrity sha512-N7/W3E2+NFnNIqlY8MpoLy9pRBZg3k2Q1+ukmUJzOP07sBmaQpjZp/Eib5cG/1zvVrXj2n3Mo1Mjf7wA5jnG/g==
+"@citation-js/core@0.9.0":
+  version "0.9.0"
+  resolved "https://registry.npmjs.org/@citation-js/core/-/core-0.9.0.tgz#6e015b762879d81362a99604aad7dec482cf27a0"
+  integrity sha512-IIIfDFirx8B7eYiYIg412If3WVJAefJUS7IsAnkW3YSuThHK4fW9Ibog6wCqmT6pfXW1VM9wfGPFvO2J5k859A==
   dependencies:
-    "@creatorsn/vfluent3" "^0.3.90"
+    "@citation-js/date" "^0.5.0"
+    "@citation-js/name" "^0.4.2"
+    sync-fetch-undici "^0.7.1"
+
+"@citation-js/date@^0.5.0":
+  version "0.5.1"
+  resolved "https://registry.npmjs.org/@citation-js/date/-/date-0.5.1.tgz#5d4e3746ce6a66b467c94071284de1c38e9a4987"
+  integrity sha512-1iDKAZ4ie48PVhovsOXQ+C6o55dWJloXqtznnnKy6CltJBQLIuLLuUqa8zlIvma0ZigjVjgDUhnVaNU1MErtZw==
+
+"@citation-js/name@^0.4.2":
+  version "0.4.2"
+  resolved "https://registry.npmjs.org/@citation-js/name/-/name-0.4.2.tgz#8dc834b7e6c06998fc8d3b63632658754c94a875"
+  integrity sha512-brSPsjs2fOVzSnARLKu0qncn6suWjHVQtrqSUrnqyaRH95r/Ad4wPF5EsoWr+Dx8HzkCGb/ogmoAzfCsqlTwTQ==
+
+"@citation-js/plugin-bibtex@0.9.0":
+  version "0.9.0"
+  resolved "https://registry.npmjs.org/@citation-js/plugin-bibtex/-/plugin-bibtex-0.9.0.tgz#d40ab7a338a70439053e90a51a906f7563ce5298"
+  integrity sha512-9n8EVP/kq+v7VuoWVI+p8SRE3KikQYd2c78NSRq9btC4b3XzuBA3qFI3uF6xyxbNLPtY7+Y4BQDayta2yrl1zQ==
+  dependencies:
+    "@citation-js/date" "^0.5.0"
+    "@citation-js/name" "^0.4.2"
+    moo "^0.5.1"
+
+"@creatorsn/powereditor3@^0.5.10":
+  version "0.5.10"
+  resolved "https://registry.yarnpkg.com/@creatorsn/powereditor3/-/powereditor3-0.5.10.tgz#c697c3131742ddfc1cab17f18eb13877efb05f17"
+  integrity sha512-TFlKGikPzE9KmUN3PU4WPPNxeYx3Z2WPnZkKwL7FnT4zERXoEUXubjJzvZJeaILGiF4JeqdyhPN64arn6NVD/Q==
+  dependencies:
+    "@creatorsn/vfluent3" "^0.3.110"
     "@floating-ui/dom" "^1.0.0"
     "@tiptap/core" "3.26.0"
     "@tiptap/extension-bubble-menu" "3.26.0"
@@ -246,22 +274,10 @@
     y-protocols "1.0.7"
     yjs "13.6.31"
 
-"@creatorsn/vfluent3@^0.3.108":
-  version "0.3.108"
-  resolved "https://registry.yarnpkg.com/@creatorsn/vfluent3/-/vfluent3-0.3.108.tgz#7d9365c5dd5f14d6acd962d0e9489dba450ad372"
-  integrity sha512-rkrXfPRYknhyFGg7itEeZE/ZoNeFEsLDLXiCRhxxb22pM+FyukbYkyS5tEi/a5RQnHBk7fw/MM3adCE9N9qwgg==
-  dependencies:
-    "@vue/shared" "^3.4.20"
-    gsap "3.1.1"
-    onecolor "3.1.0"
-    pinia "^2.1.7"
-    swiper "8.3.2"
-    vue "^3.4.20"
-
-"@creatorsn/vfluent3@^0.3.90":
-  version "0.3.105"
-  resolved "https://registry.yarnpkg.com/@creatorsn/vfluent3/-/vfluent3-0.3.105.tgz#d8db976af1283f46172ce285e578aeb1abbd6f84"
-  integrity sha512-Ls6fc9fApE9C66R6LqXOSy63h/763aOtw6ZlVziniKjjE1JN0eep/Wb3fYHkQ1lYSCKytWnbEty1Anx2EzX9CQ==
+"@creatorsn/vfluent3@^0.3.110":
+  version "0.3.110"
+  resolved "https://registry.yarnpkg.com/@creatorsn/vfluent3/-/vfluent3-0.3.110.tgz#60c0ee0f2f42a5b8d3aa4f5105334818f62cfc3a"
+  integrity sha512-j0Ox7t3Qt5rkJnRSVi3xeCxF1j4tgQqZRwaFDaaJSCUITxhoV6WQK47R6NpZ7hKCQqWdL2NxQlAXKralSsDjYA==
   dependencies:
     "@vue/shared" "^3.4.20"
     gsap "3.1.1"
@@ -4857,6 +4873,11 @@ mlly@^1.7.4:
     pkg-types "^1.3.1"
     ufo "^1.6.3"
 
+moo@^0.5.1:
+  version "0.5.3"
+  resolved "https://registry.npmjs.org/moo/-/moo-0.5.3.tgz#dfcdb40ff6f1a03c34af5df7f9717cecfa88c38c"
+  integrity sha512-m2fmM2dDm7GZQsY7KK2cme8agi+AAljILjQnof7p1ZMDe6dQ4bdnSMx0cPppudoeNv5hEFQirN6u+O4fDE0IWA==
+
 ms@2.0.0:
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/ms/-/ms-2.0.0.tgz#5608aeadfc00be6c2901df5f9861788de0d597c8"
@@ -6023,6 +6044,13 @@ sync-child-process@^1.0.2:
   dependencies:
     sync-message-port "^1.0.0"
 
+sync-fetch-undici@^0.7.1:
+  version "0.7.1"
+  resolved "https://registry.npmjs.org/sync-fetch-undici/-/sync-fetch-undici-0.7.1.tgz#001a2d4f619ddaeca2434ff213c2d24e1f33722e"
+  integrity sha512-t/rJBTRr3/WCs/04MnLStgGGFac1Ge6WDugNxO+KoMqtfmWENMPJbtAmGqIWnwsXi+B7Uh0P0ea2QRkKIZTIPg==
+  dependencies:
+    whatwg-mimetype "^5.0.0"
+
 sync-message-port@^1.0.0:
   version "1.2.0"
   resolved "https://registry.yarnpkg.com/sync-message-port/-/sync-message-port-1.2.0.tgz#4b0d622085f21496061037125dec61755d96e330"
@@ -6323,6 +6351,11 @@ webpack-virtual-modules@^0.6.2:
   version "0.6.2"
   resolved "https://registry.yarnpkg.com/webpack-virtual-modules/-/webpack-virtual-modules-0.6.2.tgz#057faa9065c8acf48f24cb57ac0e77739ab9a7e8"
   integrity sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==
+
+whatwg-mimetype@^5.0.0:
+  version "5.0.0"
+  resolved "https://registry.npmjs.org/whatwg-mimetype/-/whatwg-mimetype-5.0.0.tgz#d8232895dbd527ceaee74efd4162008fb8a8cf48"
+  integrity sha512-sXcNcHOC51uPGF0P/D4NVtrkjSU2fNsm9iog4ZvZJsL3rjoDAzXZhkm2MWt1y+PUdggKAYVoMAIYcs78wJ51Cw==
 
 which@^2.0.1, which@^2.0.2:
   version "2.0.2"

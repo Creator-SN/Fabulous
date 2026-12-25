@@ -218,7 +218,7 @@ import { mapState, mapActions } from 'pinia'
 
 import rightMenu from '@/components/general/rightMenu.vue'
 
-import { fabulous_notebook } from '@/js/data_sample.js'
+import { fabulous_notebook } from '@/js/data/data_sample.js'
 
 import { NotebookWatcher, RemoteNotebookWatcher } from '@/js/eventManager.js'
 

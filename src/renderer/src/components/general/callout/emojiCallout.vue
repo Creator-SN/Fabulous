@@ -56,7 +56,7 @@
 <script>
 import { mapState } from 'pinia'
 import { useAppConfig } from '@/stores/appConfig'
-import emoji_list from '@/js/emojiList.js'
+import emoji_list from '@/js/appearance/emojiList.js'
 import calloutBase from './calloutBase.vue'
 
 // 这里calloutBase之所以加key是因为，slot 的触发器内容被组件内部缓存了, 外部modelValue变化了, 但是组件内部的触发器内容没有变化, 所以需要加key来通过key变化让slot 内容更新.

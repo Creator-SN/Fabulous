@@ -120,6 +120,10 @@ export default {
         }
     },
     mounted() {},
+    beforeUnmount() {
+        clearTimeout(this.timer.render)
+        clearTimeout(this.timer.debounceRender)
+    },
     methods: {
         scrollHandler() {
             this.resizePage()
@@ -186,7 +190,8 @@ export default {
             if (!pageX.lock) return
             pageX.lock = false
 
-            return await new Promise((resolve) => {
+            try {
+                if (!this.$refs.pdfCanvas) return
                 // 创建临时画布, 并不渲染到页面上 (Create a temporary canvas and do not render it to the page)
                 this.backendCanvas = document.createElement('canvas')
                 let ctx = this.backendCanvas.getContext('2d')
@@ -227,27 +232,25 @@ export default {
                 this.$el.style.width = viewport.width + 'px'
                 this.$el.style.height = viewport.height + 'px'
 
-                page.render({
+                await page.render({
                     canvasContext: ctx,
                     viewport: canvasViewport,
                     transform: [ratio, 0, 0, ratio, 0, 0]
-                })
-                    .promise.then(() => {
-                        return page.getTextContent()
-                    })
-                    .then((textContent) => {
-                        this.textContent = textContent
-                        // this.renderText(textContent);
-                        this.transferContent()
-                        pageX.lock = true
-                        this.thisValue = pageX
-                        resolve(1)
-                    })
-            })
+                }).promise
+                const textContent = await page.getTextContent()
+                if (!this.$refs.pdfCanvas) return
+                this.textContent = textContent
+                this.transferContent()
+                this.thisValue = pageX
+                return 1
+            } finally {
+                pageX.lock = true
+            }
         },
         transferContent() {
             // 从离屏画布复制内容到主画布 (Copy content from off-screen canvas to main canvas)
             let canvas = this.$refs.pdfCanvas
+            if (!canvas) return
             let ctx = canvas.getContext('2d')
             canvas.width = this.width
             canvas.height = this.height
@@ -256,6 +259,7 @@ export default {
         clearContent() {
             // 清空主画布内容 (Clear content from main canvas)
             let canvas = this.$refs.pdfCanvas
+            if (!canvas) return
             let ctx = canvas.getContext('2d')
             ctx.clearRect(0, 0, canvas.width, canvas.height)
             let textLayerDiv = this.$refs.textLayer
@@ -274,6 +278,7 @@ export default {
 
             // 创建文本层容器，并与当前 viewport 尺寸保持一致
             let textLayerDiv = this.$refs.textLayer
+            if (!textLayerDiv) return
             textLayerDiv.setAttribute('class', 'textLayer')
             textLayerDiv.style.width = `${viewport.width}px`
             textLayerDiv.style.height = `${viewport.height}px`

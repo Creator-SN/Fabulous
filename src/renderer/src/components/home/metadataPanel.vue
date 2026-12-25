@@ -437,8 +437,8 @@ import { useAppConfig } from '@/stores/appConfig'
 import { useDataStore } from '@/stores/data'
 import { useTheme } from '@/stores/theme'
 import { mapState } from 'pinia'
-import { META_API } from '@/js/meta_api.js'
-import { author } from '@/js/data_sample.js'
+import { META_API } from '@/js/academic/meta_api.js'
+import { author } from '@/js/data/data_sample.js'
 
 export default {
     props: {
@@ -673,39 +673,24 @@ export default {
 
             this.lock.metaInfo = false
 
-            let p = []
-            let fn = [
-                this.metaAPI.dblp_getInfoByTitle,
-                this.metaAPI.cref_getInfoByTitle,
-                this.metaAPI.semanticScholar_getInfoByTitle,
-                this.metaAPI.dataCite_getInfoByTitle
-            ]
-            for (let f of fn) {
-                p.push(f(this.metadata.title, this.$axios))
+            try {
+                this.metaInfoList = await this.metaAPI.search(this.metadata.title, this.$axios)
+            } catch (error) {
+                console.error('Paper search failed', error)
+                this.metaInfoList = []
+            } finally {
+                this.lock.metaInfo = true
             }
-            let result = []
-            await Promise.all(p).then((res) => {
-                res.forEach((it) => {
-                    result = result.concat(it)
-                })
-            })
-
-            result.sort((a, b) => {
-                let additionA = a.from === 'DBLP' ? 0.2 : 0
-                let additionB = b.from === 'DBLP' ? 0.2 : 0
-                return (
-                    this.metaAPI.titleSimilar(b.title, this.metadata.title) +
-                    additionB -
-                    this.metaAPI.titleSimilar(a.title, this.metadata.title) -
-                    additionA
-                )
-            })
-
-            this.metaInfoList = result
-            this.lock.metaInfo = true
         },
-        updateMetadata(item) {
+        async updateMetadata(item) {
+            this._selectedPaper = item
             Object.assign(this.metadata, item)
+            try {
+                const bibtex = await this.metaAPI.getBibtex(item, this.$axios)
+                if (this._selectedPaper === item && bibtex) this.metadata.bibtex = bibtex
+            } catch (error) {
+                console.error('BibTeX lookup failed', error)
+            }
         },
         async save() {
             this.item.metadata = JSON.parse(JSON.stringify(this.metadata))

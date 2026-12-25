@@ -1,9 +1,9 @@
 import { ref, computed, watch } from 'vue'
 import { defineStore } from 'pinia'
-import { config as configSample } from '@/js/data_sample'
+import { config as configSample } from '@/js/data/data_sample'
 
 import { getProxy } from '@/stores/proxyHolder'
-import { getInitialLanguage, isSupportedLanguage, saveLanguagePreference, updateDocumentLanguage } from '@/js/language'
+import { getInitialLanguage, isSupportedLanguage, saveLanguagePreference, updateDocumentLanguage } from '@/js/i18n/language'
 
 export const useDataStore = defineStore('data', () => {
     const proxy = getProxy()

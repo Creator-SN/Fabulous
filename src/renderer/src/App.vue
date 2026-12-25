@@ -42,7 +42,7 @@ setProxy(instance.proxy)
 </script>
 
 <script>
-import i18n from '@/js/i18n.js'
+import i18n from '@/js/i18n/i18n.js'
 import progressBar from '@/components/general/progressbar.vue'
 import navigationView from '@/components/general/navigationView/index.vue'
 import titleBar from '@/components/general/titleBar.vue'

@@ -324,7 +324,7 @@ import {
     collectReviewChanges,
     reviewTrackingExtension,
     commitPolish
-} from '@/js/contentAgent/document'
+} from '@/js/contentAgentDocument'
 
 export default {
     name: 'ContentChatBlock',

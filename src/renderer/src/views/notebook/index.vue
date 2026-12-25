@@ -37,7 +37,7 @@ import { useNotebookConfig } from '@/stores/notebook'
 import { useUserStore } from '@/stores/user'
 import loading from '@/components/general/loading.vue'
 import editorContainer from '@/components/general/editorContainer/index.vue'
-import { item } from '@/js/data_sample'
+import { item } from '@/js/data/data_sample'
 
 export default {
     name: 'Notebook',

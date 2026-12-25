@@ -54,9 +54,9 @@ import { mapState, mapActions } from 'pinia'
 import { useAppConfig } from '@/stores/appConfig'
 import { useDataStore } from '@/stores/data'
 import { useTheme } from '@/stores/theme'
-import { META_API } from '@/js/meta_api.js'
-import { metadata, author, item } from '@/js/data_sample.js'
-import Extractor from '@/js/extractTitle.js'
+import { META_API } from '@/js/academic/meta_api.js'
+import { metadata, author, item } from '@/js/data/data_sample.js'
+import Extractor from '@/js/academic/extractTitle.js'
 
 import pdfIcon from '@/assets/home/pdf.svg'
 
@@ -310,41 +310,23 @@ export default {
             for (let it of crefInfo) {
                 if (it.title.toLowerCase() === title.toLowerCase()) {
                     Object.assign(_metadata, it)
+                    try {
+                        _metadata.bibtex = await this.metaAPI.getBibtex(it, this.$axios)
+                    } catch (error) {
+                        console.error('BibTeX lookup failed', error)
+                    }
                     break
                 }
             }
             return _metadata
         },
         async getMetaInfo(title) {
-            let p = []
-            let fn = [
-                this.metaAPI.dblp_getInfoByTitle,
-                this.metaAPI.cref_getInfoByTitle,
-                this.metaAPI.semanticScholar_getInfoByTitle,
-                this.metaAPI.dataCite_getInfoByTitle
-            ]
-            for (let f of fn) {
-                p.push(f(title, this.$axios))
+            try {
+                return await this.metaAPI.search(title, this.$axios)
+            } catch (error) {
+                console.error('Paper search failed', error)
+                return []
             }
-            let result = []
-            await Promise.all(p).then((res) => {
-                res.forEach((it) => {
-                    result = result.concat(it)
-                })
-            })
-
-            result.sort((a, b) => {
-                let additionA = a.from === 'DBLP' ? 0.2 : 0
-                let additionB = b.from === 'DBLP' ? 0.2 : 0
-                return (
-                    this.metaAPI.titleSimilar(b.title, title) +
-                    additionB -
-                    this.metaAPI.titleSimilar(a.title, title) -
-                    additionA
-                )
-            })
-
-            return result
         },
         cancel() {
             this.stop = true

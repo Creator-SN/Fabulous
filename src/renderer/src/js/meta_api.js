@@ -1,278 +1,58 @@
-import { metadata, author } from "@/js/data_sample.js";
-import parse from "bibtex-parser";
+
+import { Cite } from '@citation-js/core'
+import '@citation-js/plugin-bibtex'
+import { directBibtex, directCsl, searchPapers } from './paper_search'
 
 export class META_API {
 
-    static async dblp_getInfoByTitle(title, axios) {
-        let baseUrl = "https://dblp.org/search/publ/api";
-        title = title.replace(/ +/g, "+");
-        return await new Promise((resolve) => {
-            try {
-                axios
-                    .get(
-                        baseUrl,
-                        {
-                            params: {
-                                "q": title,
-                                "format": "bib",
-                                "h": 5,
-                            },
-                        },
-                        {
-                            timeout: 10000,
-                        }
-                    )
-                    .then((response) => {
-                        resolve(META_API.formatDblp(response.data));
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        resolve([]);
-                    });
-            } catch (e) {
-                resolve([]);
-            }
-        });
+    static async search(title, axios) {
+        const optional = []
+        if (import.meta.env.VITE_PAPER_SEMANTIC_SCHOLAR_ENABLED === 'true') optional.push('semantic_scholar')
+        if (import.meta.env.VITE_PAPER_OPENREVIEW_ENABLED === 'true') optional.push('openreview')
+        const result = await searchPapers(title, axios, { baseURL: import.meta.env.VITE_API_BASE_URL, optional,
+            openalexBackend: import.meta.env.VITE_PAPER_OPENALEX_BACKEND_ENABLED === 'true' })
+        return result.sort((a, b) => Number(META_API.titleSimilar(b.title, title)) - Number(META_API.titleSimilar(a.title, title)))
     }
 
-    static formatDblp(data) {
-        data = data.split('\n\n');
-        let result = [];
-        for (let item of data) {
+    static async getBibtex(item, axios) {
+        const direct = await directBibtex(item, axios)
+        if (direct) return direct
+        try {
+            const response = await axios.post('/paper-search/bibtex', { DOI: item.DOI, dblpKey: item.dblpKey, aclUrl: item.aclUrl }, { baseURL: import.meta.env.VITE_API_BASE_URL, timeout: 30000 })
+            if (response.data.status === 'success' && response.data.data) return response.data.data
+        } catch (error) {
+            console.warn('Remote BibTeX lookup failed', error)
+        }
+        let csl = null
+        if (item.DOI) {
             try {
-                let parseContent = parse(item);
-                for (let key in parseContent) {
-                    result.push(parseContent[key]);
-                    break;
+                csl = await directCsl(item.DOI, axios)
+            } catch (error) {
+                console.warn('Direct DOI CSL lookup failed', error)
+            }
+            if (!csl) {
+                try {
+                    const cslResponse = await axios.get('/paper-search/csl', { baseURL: import.meta.env.VITE_API_BASE_URL, timeout: 30000, params: { doi: item.DOI } })
+                    if (cslResponse.data.status === 'success') csl = cslResponse.data.data
+                } catch (error) {
+                    console.warn('DOI CSL lookup failed', error)
                 }
             }
-            catch (e) {
-                result.push({});
+        }
+        if (!csl && item.title) {
+            csl = {
+                id: item.DOI || item.dblpKey || 'fabulous',
+                type: 'article',
+                title: item.title,
+                DOI: item.DOI || undefined,
+                URL: item.url || undefined,
+                publisher: item.publisher || undefined,
+                'container-title': item.containerTitle || undefined,
+                author: (item.authors || []).map(author => author.last ? { given: author.first, family: author.last } : { literal: author.first }),
+                issued: /^\d{4}$/.test(item.year) ? { 'date-parts': [[Number(item.year)]] } : undefined
             }
         }
-        let metadataList = [];
-        for (let i = 0; i < result.length; i++) {
-            let _metadata = JSON.parse(JSON.stringify(metadata));
-            let authors = [];
-            // remove {xxx} from title
-            _metadata.title = result[i].TITLE.replace(/\{|\}/g, '');
-            _metadata.abstract = "";
-            _metadata.year = result[i].YEAR.toString();
-            if (result[i].JOURNAL)
-                _metadata.publisher = result[i].JOURNAL;
-            else if (result[i].PUBLISHER)
-                _metadata.publisher = result[i].PUBLISHER;
-            if (result[i].BOOKTITLE)
-                _metadata.containerTitle = result[i].BOOKTITLE;
-            _metadata.url = result[i].URL ? result[i].URL : "";
-            _metadata.DOI = result[i].DOI ? result[i].DOI : "";
-            _metadata.pages = result[i].PAGES ? result[i].PAGES : "";
-            _metadata.chapter = result[i].VOLUME ? result[i].VOLUME : "";
-            _metadata.source = 'DBLP';
-            _metadata.bibtex = data[i];
-            _metadata.from = 'DBLP';
-            if (result[i].AUTHOR) {
-                let AUTHORs = result[i].AUTHOR.replace(/\n/g, ' ');
-                // split by comma or and
-                AUTHORs = AUTHORs.split(/,|\band\b/);
-                for (let j = 0; j < AUTHORs.length; j++) {
-                    let _author = JSON.parse(JSON.stringify(author));
-                    _author.first = AUTHORs[j].replace(/\{|\}/g, '').trim();
-                    _author.last = "";
-                    _author.sequence = j == 0 ? 'first' : 'additional';
-                    authors.push(_author);
-                }
-            }
-            _metadata.authors = authors;
-            metadataList.push(_metadata);
-        }
-        return metadataList;
-    }
-
-    static async cref_getInfoByTitle(title, axios) {
-        let baseUrl = "https://api.crossref.org/works";
-        title = title.replace(/ +/g, "+");
-        return await new Promise((resolve) => {
-            try {
-                axios
-                    .get(
-                        baseUrl,
-                        {
-                            params: {
-                                "query.bibliographic": title,
-                            },
-                        },
-                        {
-                            timeout: 10000,
-                        }
-                    )
-                    .then((response) => {
-                        resolve(META_API.formatCref(response.data.message.items));
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        resolve([]);
-                    });
-            } catch (e) {
-                resolve([]);
-            }
-        });
-    }
-
-    static formatCref(data) {
-        let result = [];
-        data.forEach((it) => {
-            let _metadata = JSON.parse(JSON.stringify(metadata));
-            let authors = [];
-            _metadata.title = it.title[0];
-            _metadata.DOI = it.DOI;
-            _metadata.abstract = it.abstract;
-            _metadata.ISSN = it.ISSN ? it.ISSN[0] : "";
-            _metadata.containerTitle = it["container-title"]
-                ? it["container-title"][0]
-                : "";
-            _metadata.createDate = it.created
-                ? it.created["date-time"]
-                : "";
-            _metadata.language = it.language;
-            _metadata.publisher = it.publisher;
-            _metadata.source = it.source;
-            _metadata.url = it.URL;
-            if (it.author) {
-                it.author.forEach((el) => {
-                    let _author = JSON.parse(JSON.stringify(author));
-                    _author.first = el.first || el.given;
-                    _author.last = el.last || el.family;
-                    _author.sequence = el.sequence;
-                    authors.push(_author);
-                });
-            }
-            _metadata.authors = authors;
-            if (_metadata.createDate != "")
-                _metadata.year = new Date(_metadata.createDate).getFullYear().toString();
-            _metadata.from = 'CrossRef';
-            result.push(_metadata);
-        });
-
-        return result;
-    }
-
-    static async semanticScholar_getInfoByTitle(title, axios) {
-        let baseUrl =
-            "https://api.semanticscholar.org/graph/v1/paper/search";
-        title = title.replace(/ +/g, " ");
-        return await new Promise((resolve) => {
-            try {
-                axios
-                    .get(
-                        baseUrl,
-                        {
-                            params: {
-                                query: title,
-                                fields: "url,title,abstract,authors,year,venue,fieldsOfStudy",
-                            },
-                        },
-                        {
-                            timeout: 10000,
-                        }
-                    )
-                    .then((response) => {
-                        resolve(META_API.formatSemanticScholar(response.data.data));
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        resolve([]);
-                    });
-            } catch (e) {
-                resolve([]);
-            }
-        });
-    }
-
-    static formatSemanticScholar(data) {
-        let result = [];
-        data.forEach((it) => {
-            let _metadata = JSON.parse(JSON.stringify(metadata));
-            let authors = [];
-            _metadata.title = it.title;
-            _metadata.abstract = it.abstract;
-            _metadata.year = it.year.toString();
-            _metadata.publisher = it.venue;
-            _metadata.url = it.url;
-            _metadata.source = 'Semantic Scholar';
-            it.authors.forEach((el, idx) => {
-                let _author = JSON.parse(JSON.stringify(author));
-                let name = el['name'].split(" ");
-                _author.first = name[0];
-                if (name.length > 1)
-                    _author.last = name.slice(1).join(" ");
-                _author.sequence = idx == 0 ? 'first' : 'additional';
-                authors.push(_author);
-            });
-            _metadata.authors = authors;
-            _metadata.from = 'Semantic Scholar';
-            result.push(_metadata);
-        });
-
-        return result;
-    }
-
-    static async dataCite_getInfoByTitle(title, axios) {
-        let baseUrl =
-            "https://api.datacite.org/dois";
-        title = title.replace(/ +/g, " ");
-        return await new Promise((resolve) => {
-            try {
-                axios
-                    .get(
-                        baseUrl,
-                        {
-                            params: {
-                                "query": `titles.title:"${title}"`,
-                            },
-                        },
-                        {
-                            timeout: 10000,
-                        }
-                    )
-                    .then((response) => {
-                        resolve(META_API.formatDataCite(response.data.data));
-                    })
-                    .catch((error) => {
-                        console.log(error);
-                        resolve([]);
-                    });
-            } catch (e) {
-                resolve([]);
-            }
-        });
-    }
-
-    static formatDataCite(data) {
-        let result = [];
-        data.forEach((it) => {
-            let _metadata = JSON.parse(JSON.stringify(metadata));
-            let authors = [];
-            _metadata.title = it.attributes.titles[0].title;
-            _metadata.DOI = it.id;
-            _metadata.abstract = it.attributes.descriptions[0] ? it.attributes.descriptions[0].description : "";
-            _metadata.year = it.attributes.publicationYear.toString();
-            _metadata.publisher = it.attributes.publisher;
-            _metadata.source = 'DataCite';
-            _metadata.url = it.url;
-            it.attributes.creators.forEach((el, idx) => {
-                let _author = JSON.parse(JSON.stringify(author));
-                _author.first = el.givenName;
-                _author.last = el.familyName;
-                _author.sequence = idx == 0 ? 'first' : 'additional';
-                authors.push(_author);
-            });
-            _metadata.authors = authors;
-            _metadata.from = 'Data Cite';
-            result.push(_metadata);
-        });
-
-        return result;
+        return csl ? new Cite(csl).format('bibtex') : ''
     }
 
     static titleSimilar(s, t, f) {
