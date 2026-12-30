@@ -216,10 +216,10 @@
     "@citation-js/name" "^0.4.2"
     moo "^0.5.1"
 
-"@creatorsn/powereditor3@^0.5.10":
-  version "0.5.10"
-  resolved "https://registry.yarnpkg.com/@creatorsn/powereditor3/-/powereditor3-0.5.10.tgz#c697c3131742ddfc1cab17f18eb13877efb05f17"
-  integrity sha512-TFlKGikPzE9KmUN3PU4WPPNxeYx3Z2WPnZkKwL7FnT4zERXoEUXubjJzvZJeaILGiF4JeqdyhPN64arn6NVD/Q==
+"@creatorsn/powereditor3@^0.5.11":
+  version "0.5.11"
+  resolved "https://registry.yarnpkg.com/@creatorsn/powereditor3/-/powereditor3-0.5.11.tgz#21ad85038ce40bfef6102b335e63d1fab7345b25"
+  integrity sha512-M+E7E1V7ccBZHOHJ4PC3BXQgRvCHvO/9ZhQy0RFLTWVcsZwg3tpNHKNmzpSK9Y6KfiQlFvQ18PVYG/hBoRLSNg==
   dependencies:
     "@creatorsn/vfluent3" "^0.3.110"
     "@floating-ui/dom" "^1.0.0"
