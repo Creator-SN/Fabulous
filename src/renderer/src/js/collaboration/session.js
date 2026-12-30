@@ -184,7 +184,9 @@ export function createCollaborationSession({
         } else if (message.type === 'sync') {
             canWrite = Boolean(message.canWrite)
             if ((message.updates || []).length) onRemoteUpdate?.()
-            for (const update of message.updates || []) Y.applyUpdate(doc, decode(update), REMOTE_ORIGIN)
+            if ((message.updates || []).length) Y.transact(doc, () => {
+                for (const update of message.updates) Y.applyUpdate(doc, decode(update), REMOTE_ORIGIN)
+            }, REMOTE_ORIGIN, false)
             ready = true
             everSynced = true
             if (message.snapshot || message.needsSeed) onSnapshot?.(message.snapshot ?? null, { remote: true, needsSeed: message.needsSeed })
